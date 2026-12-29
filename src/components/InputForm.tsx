@@ -3,21 +3,27 @@
 import { useState } from "react";
 import { SettingsPanel } from "./SettingsPanel";
 import { useApiKey } from "@/hooks/useApiKey";
+import {
+  DEFAULT_ROUNDS,
+  ROUND_OPTIONS,
+  getRoundsErrorMessage,
+  parseCustomRounds,
+} from "@/lib/rounds";
 import type { DebateMode } from "@/types";
 
 interface InputFormProps {
   onSubmit: (opinion: string, rounds: number, mode: DebateMode) => void;
 }
 
-const ROUND_OPTIONS = [3, 5, 7] as const;
-
 export function InputForm({ onSubmit }: InputFormProps) {
   const [opinion, setOpinion] = useState("");
-  const [rounds, setRounds] = useState<number>(3);
+  const [roundsInput, setRoundsInput] = useState<string>(String(DEFAULT_ROUNDS));
   const [mode, setMode] = useState<DebateMode>("interactive");
   const { hasKey } = useApiKey();
 
-  const canSubmit = opinion.trim().length > 0 && hasKey;
+  const roundsResult = parseCustomRounds(roundsInput);
+  const validRounds = roundsResult.ok ? roundsResult.value : null;
+  const canSubmit = opinion.trim().length > 0 && hasKey && validRounds !== null;
 
   return (
     <div className="space-y-6">
@@ -68,7 +74,10 @@ export function InputForm({ onSubmit }: InputFormProps) {
 
       {/* Rounds Selector */}
       <div>
-        <label className="block text-sm text-neutral-400 mb-2">
+        <label
+          htmlFor="custom-rounds-input"
+          className="block text-sm text-neutral-400 mb-2"
+        >
           迭代轮数
         </label>
         <div className="flex items-center gap-3">
@@ -76,9 +85,9 @@ export function InputForm({ onSubmit }: InputFormProps) {
             <button
               key={n}
               type="button"
-              onClick={() => setRounds(n)}
+              onClick={() => setRoundsInput(String(n))}
               className={`px-4 py-2 rounded-lg border text-sm transition-colors ${
-                rounds === n
+                validRounds === n
                   ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
                   : "border-neutral-700 text-neutral-500 hover:text-neutral-300 hover:border-neutral-600"
               }`}
@@ -88,19 +97,27 @@ export function InputForm({ onSubmit }: InputFormProps) {
           ))}
           <div className="flex items-center gap-1.5">
             <input
-              type="number"
-              min={1}
-              max={20}
-              value={rounds}
-              onChange={(e) => {
-                const v = parseInt(e.target.value, 10);
-                if (v >= 1 && v <= 20) setRounds(v);
-              }}
-              className="w-16 bg-neutral-900 border border-neutral-700 rounded-lg px-2 py-2 text-sm text-center text-neutral-200 focus:outline-none focus:border-amber-500/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              id="custom-rounds-input"
+              type="text"
+              inputMode="numeric"
+              value={roundsInput}
+              onChange={(e) => setRoundsInput(e.target.value)}
+              aria-invalid={!roundsResult.ok}
+              aria-describedby={!roundsResult.ok ? "rounds-error" : undefined}
+              className={`w-16 bg-neutral-900 border rounded-lg px-2 py-2 text-sm text-center text-neutral-200 focus:outline-none ${
+                roundsResult.ok
+                  ? "border-neutral-700 focus:border-amber-500/50"
+                  : "border-red-500/70 focus:border-red-500"
+              }`}
             />
             <span className="text-sm text-neutral-500">轮</span>
           </div>
         </div>
+        {!roundsResult.ok && (
+          <p id="rounds-error" role="alert" className="mt-1.5 text-xs text-red-400">
+            {getRoundsErrorMessage(roundsResult.error)}
+          </p>
+        )}
         <p className="mt-1.5 text-xs text-neutral-600">
           {mode === "interactive"
             ? "交互模式下你可以随时提前结束"
@@ -113,7 +130,12 @@ export function InputForm({ onSubmit }: InputFormProps) {
 
       {/* Submit */}
       <button
-        onClick={() => canSubmit && onSubmit(opinion.trim(), rounds, mode)}
+        type="button"
+        onClick={() => {
+          if (canSubmit && validRounds !== null) {
+            onSubmit(opinion.trim(), validRounds, mode);
+          }
+        }}
         disabled={!canSubmit}
         className={`w-full py-3 rounded-lg text-base font-medium transition-all ${
           canSubmit
