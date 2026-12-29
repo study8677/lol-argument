@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SettingsPanel } from "./SettingsPanel";
 import { useApiKey } from "@/hooks/useApiKey";
+import { countGraphemes } from "@/lib/text";
 import type { DebateMode } from "@/types";
 
 interface InputFormProps {
@@ -31,7 +32,7 @@ export function InputForm({ onSubmit }: InputFormProps) {
           className="w-full bg-neutral-900 border border-neutral-800 rounded-lg px-4 py-3 text-neutral-100 placeholder-neutral-600 resize-y focus:outline-none focus:border-neutral-600 text-base leading-relaxed"
         />
         <div className="mt-1 text-right text-xs text-neutral-600">
-          {opinion.length} 字
+          {countGraphemes(opinion)} 字
         </div>
       </div>
 
