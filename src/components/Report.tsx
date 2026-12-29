@@ -159,7 +159,7 @@ export function Report({ report, opinion, transcript, rounds }: ReportProps) {
   );
 }
 
-function formatAsMarkdown(report: StressTestReport): string {
+export function formatAsMarkdown(report: StressTestReport): string {
   const lines: string[] = [
     "# 观点压力测试报告",
     "",
@@ -167,7 +167,9 @@ function formatAsMarkdown(report: StressTestReport): string {
     "",
     "## 原始观点",
     "",
-    `> ${report.originalOpinion}`,
+    ...report.originalOpinion
+      .split(/\r\n?|\n/)
+      .map((line) => (line ? `> ${line}` : ">")),
     "",
     "## 核心论证（构建阶段）",
     "",
