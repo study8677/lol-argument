@@ -169,11 +169,7 @@ export default function Home() {
                 </button>
                 <button
                   onClick={() => {
-                    if (userInput.trim()) {
-                      // Add user message before finishing
-                      // We dispatch directly since finishBuildEarly doesn't take params
-                    }
-                    finishBuildEarly();
+                    finishBuildEarly(userInput || undefined);
                     setUserInput("");
                   }}
                   className="py-2.5 px-4 rounded-lg border border-neutral-700 text-neutral-300 hover:bg-neutral-800 text-sm transition-colors"
@@ -273,7 +269,7 @@ export default function Home() {
                 </button>
                 <button
                   onClick={() => {
-                    generateReportFromTranscript();
+                    generateReportFromTranscript(userInput || undefined);
                     setUserInput("");
                   }}
                   className="py-2.5 px-4 rounded-lg border border-neutral-700 text-neutral-300 hover:bg-neutral-800 text-sm transition-colors"
@@ -288,7 +284,7 @@ export default function Home() {
           {state.phase === "demolished" && (
             <div className="text-center py-6">
               <button
-                onClick={generateReportFromTranscript}
+                onClick={() => generateReportFromTranscript()}
                 className="px-6 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-medium transition-colors"
               >
                 生成压力测试报告
