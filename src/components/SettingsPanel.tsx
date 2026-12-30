@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useApiKey } from "@/hooks/useApiKey";
 import { useSettings } from "@/hooks/useSettings";
 
@@ -10,6 +10,9 @@ export function SettingsPanel() {
   const [isOpen, setIsOpen] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [keyInput, setKeyInput] = useState(apiKey);
+  const keyId = useId();
+  const modelId = useId();
+  const baseUrlId = useId();
 
   return (
     <div className="border border-neutral-800 rounded-lg overflow-hidden">
@@ -38,11 +41,12 @@ export function SettingsPanel() {
         <div className="px-4 pb-4 space-y-4 border-t border-neutral-800">
           {/* API Key */}
           <div className="pt-3">
-            <label className="block text-xs text-neutral-500 mb-1.5">
+            <label htmlFor={keyId} className="block text-xs text-neutral-500 mb-1.5">
               API Key
             </label>
             <div className="flex gap-2">
               <input
+                id={keyId}
                 type={showKey ? "text" : "password"}
                 value={keyInput}
                 onChange={(e) => setKeyInput(e.target.value)}
@@ -100,10 +104,11 @@ export function SettingsPanel() {
 
           {/* Model */}
           <div>
-            <label className="block text-xs text-neutral-500 mb-1.5">
+            <label htmlFor={modelId} className="block text-xs text-neutral-500 mb-1.5">
               Model
             </label>
             <input
+              id={modelId}
               type="text"
               value={settings.model}
               onChange={(e) => updateSettings({ model: e.target.value })}
@@ -116,10 +121,11 @@ export function SettingsPanel() {
           {settings.provider === "custom" && (
             <>
               <div>
-                <label className="block text-xs text-neutral-500 mb-1.5">
+                <label htmlFor={baseUrlId} className="block text-xs text-neutral-500 mb-1.5">
                   Base URL
                 </label>
                 <input
+                  id={baseUrlId}
                   type="text"
                   value={settings.baseURL ?? ""}
                   onChange={(e) =>
