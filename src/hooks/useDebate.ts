@@ -325,8 +325,18 @@ export function useDebate() {
     }
   }, [runPhase]);
 
-  const finishBuildEarly = useCallback(() => {
+  const finishBuildEarly = useCallback((userMessage?: string) => {
     // In interactive mode, user can decide "够了" before all rounds complete
+    const s = stateRef.current;
+    const trimmed = userMessage?.trim();
+    if (trimmed) {
+      dispatch({
+        type: "ADD_USER_MESSAGE",
+        content: trimmed,
+        phase: "build",
+        round: s.currentRound,
+      });
+    }
     dispatch({ type: "BUILD_DONE" });
   }, []);
 
@@ -353,10 +363,30 @@ export function useDebate() {
     }
   }, [runPhase]);
 
-  const generateReportFromTranscript = useCallback(async () => {
+  const generateReportFromTranscript = useCallback(async (userMessage?: string) => {
     const s = stateRef.current;
     const currentKey = apiKeyRef.current;
     const currentSettings = settingsRef.current;
+    const trimmed = userMessage?.trim();
+
+    let transcript = s.transcript;
+    if (trimmed && s.phase === "demolish_round_done") {
+      const msg: AgentMessage = {
+        id: `user-demolish-${s.currentRound}-${Date.now()}`,
+        agentRole: "user",
+        phase: "demolish",
+        round: s.currentRound,
+        content: trimmed,
+        timestamp: Date.now(),
+      };
+      transcript = [...s.transcript, msg];
+      dispatch({
+        type: "ADD_USER_MESSAGE",
+        content: trimmed,
+        phase: "demolish",
+        round: s.currentRound,
+      });
+    }
 
     dispatch({ type: "START_REPORT" });
 
@@ -365,7 +395,7 @@ export function useDebate() {
 
     const body: ReportRequest = {
       opinion: s.opinion,
-      transcript: s.transcript,
+      transcript,
       provider: currentSettings.provider,
       model: currentSettings.model,
       baseURL: currentSettings.baseURL,
