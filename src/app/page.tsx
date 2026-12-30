@@ -60,7 +60,7 @@ export default function Home() {
             </div>
             <div className="flex gap-2 shrink-0">
               {state.error.retryable && (
-                <button onClick={clearError} className="px-3 py-1.5 text-xs border border-red-700 rounded text-red-400 hover:bg-red-900/30">
+                <button onClick={state.phase === "demolished" ? generateReportFromTranscript : clearError} className="px-3 py-1.5 text-xs border border-red-700 rounded text-red-400 hover:bg-red-900/30">
                   重试
                 </button>
               )}
@@ -285,7 +285,7 @@ export default function Home() {
           )}
 
           {/* Demolished — generate report */}
-          {state.phase === "demolished" && (
+          {state.phase === "demolished" && !state.error && (
             <div className="text-center py-6">
               <button
                 onClick={generateReportFromTranscript}
