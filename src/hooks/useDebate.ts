@@ -28,7 +28,7 @@ type Action =
   | { type: "APPEND_TOKEN"; content: string }
   | { type: "AGENT_DONE"; agentRole: AgentRole; round: number; phase: Phase; fullContent: string }
   | { type: "ROUND_DONE"; round: number; phase: Phase }  // Interactive: pause after round
-  | { type: "ADD_USER_MESSAGE"; content: string; phase: Phase; round: number }
+  | { type: "ADD_USER_MESSAGE"; content: string; phase: Phase; round: number; timestamp?: number }
   | { type: "CONTINUE_NEXT_ROUND" }  // User clicks "继续下一轮"
   | { type: "BUILD_DONE" }
   | { type: "START_FLIP" }
@@ -111,13 +111,14 @@ export function debateReducer(state: DebateState, action: Action): DebateState {
     }
 
     case "ADD_USER_MESSAGE": {
+      const timestamp = action.timestamp ?? Date.now();
       const msg: AgentMessage = {
-        id: `user-${action.phase}-${action.round}-${Date.now()}`,
+        id: `user-${action.phase}-${action.round}-${timestamp}`,
         agentRole: "user",
         phase: action.phase,
         round: action.round,
         content: action.content,
-        timestamp: Date.now(),
+        timestamp,
       };
       return { ...state, transcript: [...state.transcript, msg] };
     }
@@ -308,12 +309,16 @@ export function useDebate() {
 
     // Add user message if provided
     if (userMessage?.trim()) {
-      dispatch({
+      const feedback: Action = {
         type: "ADD_USER_MESSAGE",
         content: userMessage.trim(),
         phase: currentPhase,
         round: s.currentRound, // Attach to the round just completed
-      });
+        timestamp: Date.now(),
+      };
+      // runRound reads this ref before React commits the queued feedback.
+      stateRef.current = debateReducer(s, feedback);
+      dispatch(feedback);
     }
 
     dispatch({ type: "CONTINUE_NEXT_ROUND" });
