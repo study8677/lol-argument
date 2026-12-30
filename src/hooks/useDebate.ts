@@ -191,7 +191,9 @@ export function useDebate() {
     resumeCheckedRef.current = true;
     const saved = loadState();
     if (saved && saved.phase !== "idle" && saved.phase !== "complete") {
-      dispatch({ type: "RESTORE", state: { ...saved, pendingContent: "", currentAgent: null, error: null } });
+      // A reload interrupts the animation. Resume at the manual rebuttal prompt.
+      const phase = saved.phase === "flipping" ? "ready_to_demolish" : saved.phase;
+      dispatch({ type: "RESTORE", state: { ...saved, phase, pendingContent: "", currentAgent: null, error: null } });
     }
   }, []);
 
@@ -332,11 +334,13 @@ export function useDebate() {
 
   const triggerFlip = useCallback(() => {
     dispatch({ type: "START_FLIP" });
-    setTimeout(() => {
-      dispatch({ type: "FLIP_DONE" });
-      // Now at ready_to_demolish — user clicks "开始反驳"
-    }, 1500);
   }, []);
+
+  useEffect(() => {
+    if (state.phase !== "flipping") return;
+    const timer = setTimeout(() => dispatch({ type: "FLIP_DONE" }), 1500);
+    return () => clearTimeout(timer);
+  }, [state.phase]);
 
   const startDemolish = useCallback(async () => {
     const s = stateRef.current;
