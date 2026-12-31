@@ -91,7 +91,7 @@ export default function Home() {
         <div className="flex-1 flex flex-col items-center justify-center">
           <div className="max-w-lg w-full space-y-6 text-center">
             <div className="text-sm text-neutral-500">你的观点</div>
-            <blockquote className="text-lg text-neutral-200 border-l-2 border-amber-600 pl-4 text-left italic">
+            <blockquote className="text-lg text-neutral-200 border-l-2 border-amber-600 pl-4 text-left italic whitespace-pre-wrap wrap-anywhere">
               {state.opinion}
             </blockquote>
             <div className="text-xs text-neutral-600">
