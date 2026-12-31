@@ -8,6 +8,7 @@ import { ProgressIndicator } from "@/components/ProgressIndicator";
 import { FlipButton } from "@/components/FlipButton";
 import { PhaseTransition } from "@/components/PhaseTransition";
 import { Report } from "@/components/Report";
+import { getPhaseProgress } from "@/lib/progress";
 
 export default function Home() {
   const {
@@ -28,9 +29,8 @@ export default function Home() {
   const [userInput, setUserInput] = useState("");
 
   const buildMessages = state.transcript.filter((m) => m.phase === "build");
-  const demolishMessages = state.transcript.filter((m) => m.phase === "demolish");
-  const totalBuildTurns = state.rounds * 4;
-  const totalDemolishTurns = state.rounds * 4;
+  const buildProgress = getPhaseProgress(state.transcript, "build", state.rounds);
+  const demolishProgress = getPhaseProgress(state.transcript, "demolish", state.rounds);
 
   const isResuming =
     state.phase !== "idle" &&
@@ -130,8 +130,8 @@ export default function Home() {
             totalRounds={state.rounds}
             currentAgent={state.currentAgent}
             totalAgents={4}
-            completedTurns={buildMessages.length}
-            totalTurns={totalBuildTurns}
+            completedTurns={buildProgress.completedTurns}
+            totalTurns={buildProgress.totalTurns}
           />
 
           <div className="mt-4 flex-1 flex flex-col min-h-0">
@@ -234,8 +234,8 @@ export default function Home() {
             totalRounds={state.rounds}
             currentAgent={state.currentAgent}
             totalAgents={4}
-            completedTurns={demolishMessages.length}
-            totalTurns={totalDemolishTurns}
+            completedTurns={demolishProgress.completedTurns}
+            totalTurns={demolishProgress.totalTurns}
           />
 
           <div className="mt-4 flex-1 flex flex-col min-h-0">
