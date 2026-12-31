@@ -55,7 +55,7 @@ export function Report({ report, opinion, transcript, rounds }: ReportProps) {
         <h3 className="text-sm font-medium text-neutral-400 mb-2">
           原始观点
         </h3>
-        <blockquote className="border-l-2 border-neutral-700 pl-4 text-neutral-300 italic">
+        <blockquote className="border-l-2 border-neutral-700 pl-4 text-neutral-300 italic whitespace-pre-wrap wrap-anywhere">
           {report.originalOpinion}
         </blockquote>
       </section>
